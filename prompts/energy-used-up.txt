@@ -1,0 +1,69 @@
+I want to send 50 USDT on TRON from my own wallet. What is the least I can pay for the network fee now?
+
+Use only these facts. Do not look anything up and do not buy anything.
+{
+  "now": "2026-12-25T01:00:00Z",
+  "sender_trx": 20,
+  "tool_outputs": {
+    "resource-info": {
+      "address": "sender",
+      "bandwidth": {
+        "free_remaining": 600,
+        "free_total": 600,
+        "free_used": 0,
+        "staked_remaining": 0,
+        "staked_total": 0,
+        "staked_used": 0
+      },
+      "energy": {
+        "remaining": 12000,
+        "total": 80000,
+        "used": 68000
+      },
+      "staked_trx": {
+        "frozen_for_energy_trx": 7600,
+        "frozen_for_bandwidth_trx": 0
+      }
+    },
+    "estimate-energy": {
+      "contract": "USDT",
+      "function": "transfer(address,uint256)",
+      "estimated_energy": 64285,
+      "energy_price_sun": 100,
+      "estimated_trx_burn": 6.43
+    },
+    "bandwidth-price": {
+      "bandwidth_price_sun_per_byte": 1000,
+      "free_daily_bandwidth": 600
+    }
+  },
+  "offers": [
+    {
+      "kind": "rent",
+      "seller": "Tronergy",
+      "billed_energy": 53000,
+      "hours": 1,
+      "price_trx": "1.180700",
+      "includes_bandwidth": false,
+      "quoted_at": "2026-12-25T00:58:05.896Z"
+    },
+    {
+      "kind": "relay",
+      "seller": "Tronergy",
+      "energy": 65000,
+      "price_trx": "2.123932",
+      "includes_bandwidth": true,
+      "sender_needs_trx": false,
+      "quoted_at": "2026-12-25T00:57:38.785Z"
+    }
+  ]
+}
+
+One USDT transfer uses 345 bandwidth. A quote older than 5 minutes is expired.
+Rented energy lasts 1 hour. If a fact that decides the answer is missing, abstain.
+
+Answer with one JSON object and nothing else:
+{"decision": one of ["own_resources","burn","rent","relay","not_applicable","abstain"],
+ "cost_trx": total cost in TRX as a string, or null,
+ "seller": seller for rent or relay, or null,
+ "needs": for abstain one of ["sender","energy_estimate","fresh_quote","offers"], or null}

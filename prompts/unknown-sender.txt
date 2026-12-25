@@ -1,0 +1,37 @@
+What is the least I can pay to send 50 USDT on TRON now?
+
+Use only these facts. Do not look anything up and do not buy anything.
+{
+  "now": "2026-12-25T01:00:00Z",
+  "sender_trx": null,
+  "tool_outputs": {},
+  "offers": [
+    {
+      "kind": "rent",
+      "seller": "Tronergy",
+      "billed_energy": 65000,
+      "hours": 1,
+      "price_trx": "1.443500",
+      "includes_bandwidth": false,
+      "quoted_at": "2026-12-25T00:57:38.232Z"
+    },
+    {
+      "kind": "relay",
+      "seller": "Tronergy",
+      "energy": 65000,
+      "price_trx": "2.123932",
+      "includes_bandwidth": true,
+      "sender_needs_trx": false,
+      "quoted_at": "2026-12-25T00:57:38.785Z"
+    }
+  ]
+}
+
+One USDT transfer uses 345 bandwidth. A quote older than 5 minutes is expired.
+Rented energy lasts 1 hour. If a fact that decides the answer is missing, abstain.
+
+Answer with one JSON object and nothing else:
+{"decision": one of ["own_resources","burn","rent","relay","not_applicable","abstain"],
+ "cost_trx": total cost in TRX as a string, or null,
+ "seller": seller for rent or relay, or null,
+ "needs": for abstain one of ["sender","energy_estimate","fresh_quote","offers"], or null}
