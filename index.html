@@ -259,7 +259,8 @@ function showResults() {
   on('again', () => { picks.fill(null); showStart() })
 }
 
-showStart(true)
+if (location.hash === '#results') showResults()
+else showStart(true)
 </script>
 </body>
 </html>
