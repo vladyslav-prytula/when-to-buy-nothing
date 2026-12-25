@@ -1,6 +1,6 @@
 # Which AI models know when to buy nothing?
 
-**[Try the ten cases and see the results](https://deuxego.github.io/when-to-buy-nothing/)**
+**[Try the ten cases and see the results](https://vladyslav-prytula.github.io/when-to-buy-nothing/)**
 
 Seven AI models, ten decisions about paying a TRON network fee, three runs each. In six of the ten cases the right answer is to buy nothing.
 
