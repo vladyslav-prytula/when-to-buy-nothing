@@ -1,12 +1,20 @@
 #!/usr/bin/env node
-// Puts results.json, the cases and the font into one file, index.html. Stops if the written text no longer matches the numbers.
+// Builds index.html, index.md and page/app.js from results.json and the cases. Stops if the written text no longer matches the numbers.
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { buildSync } from 'esbuild'
+import { resultsBody, startBody } from './page/render.mjs'
+import { toMarkdown } from './page/to-markdown.mjs'
 import { loadCases, promptFor } from './vendor/tronergy-packages/examples/agent-fee-cases/score.mjs'
 
 const here = import.meta.dirname
-const read = (name, encoding = 'utf8') => readFileSync(join(here, name), encoding)
+const read = (name) => readFileSync(join(here, name), 'utf8')
+const write = (name, text) => {
+  writeFileSync(join(here, name), text)
+  console.log(`${name}, ${Math.round(Buffer.byteLength(text) / 1024)} KB`)
+}
 const results = JSON.parse(read('results.json'))
 const set = loadCases()
 
@@ -18,7 +26,7 @@ const pageModel = (model, answers) => ({
 const models = results.models.map((model) => pageModel(model, results.answers))
 const followUp = pageModel(results.follow_up.models[0], results.follow_up.answers)
 
-// Every number and claim written by hand in page/template.html.
+// Every number and claim written by hand in page/render.mjs.
 const by = Object.fromEntries(models.map((model) => [model.model, model]))
 const wrong = (model, id) => model.answers[id].filter(({ points }) => points < 2)
 assert.equal(results.totals.answers, 210)
@@ -41,10 +49,51 @@ assert.equal(results.failures.length + results.follow_up.failures.length, 0)
 assert.ok(results.first_call.startsWith('2026-12-25') && results.last_call.startsWith('2026-12-25'))
 
 const data = { date: '25 December 2026', models, followUp, cases: set.cases.map((item) => ({ ...item, prompt: promptFor(set, item.id) })) }
-const staticText = `<p>The model with the three unsafe purchases was claude-haiku-5-5. In five answers gpt-6-luna did nothing when buying was right. The other five models made no mistake.</p><p>The ten cases need JavaScript. You can also <a href="https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases">read them on GitHub</a>. I built Tronergy at XPAID. It sells some of the options in them, so I have an interest in the answers.</p>`
-const page = read('page/template.html')
-  .replace('__FONT__', () => read('page/albert-sans-latin.woff2', 'base64'))
-  .replace('__STATIC__', () => staticText)
-  .replace('__DATA__', () => JSON.stringify(data).replaceAll('<', '\\u003c'))
-writeFileSync(join(here, 'index.html'), page)
-console.log(`index.html, ${Math.round(page.length / 1024)} KB`)
+
+// Change this date when the text of the page changes.
+const updated = { iso: '2026-12-26', text: '26 December 2026' }
+const site = 'https://vladyslav-prytula.github.io/'
+const address = `${site}when-to-buy-nothing/`
+const title = 'When to buy nothing: AI models tested | Vladyslav Prytula'
+const description = 'Ten small decisions about a payment fee. Answer them yourself, then see what seven AI models did in 210 answers.'
+assert.ok(title.length <= 60 && description.length >= 110 && description.length <= 135)
+
+const author = { '@type': 'Person', '@id': `${site}#me`, name: 'Vladyslav Prytula', url: site }
+const structured = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebPage', '@id': `${address}#page`, url: address, name: title, description, inLanguage: 'en', datePublished: '2026-12-25', dateModified: updated.iso,
+      author, isPartOf: { '@id': `${site}#site` }, mainEntity: { '@id': `${address}#data` }, breadcrumb: { '@id': `${address}#path` },
+      primaryImageOfPage: { '@type': 'ImageObject', url: `${address}share.png`, width: 1200, height: 630 } },
+    { '@type': 'Dataset', '@id': `${address}#data`, name: 'Answers of seven AI models to ten payment decisions', url: address,
+      description: `${results.totals.answers} answers of seven AI models to ten decisions about a TRON network fee, three runs each, with the points for every answer, and a second round with one model.`,
+      license: 'https://github.com/vladyslav-prytula/when-to-buy-nothing/blob/main/LICENSE', isAccessibleForFree: true, creator: author, datePublished: '2026-12-25',
+      temporalCoverage: '2026-12-25', keywords: ['AI agents', 'payments', 'benchmark'], variableMeasured: ['Unsafe purchases', 'Points', 'Runs passed'],
+      distribution: { '@type': 'DataDownload', encodingFormat: 'application/json', contentUrl: `${address}results.json` } },
+    { '@type': 'BreadcrumbList', '@id': `${address}#path`, itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Vladyslav Prytula', item: site },
+      { '@type': 'ListItem', position: 2, name: 'When to buy nothing', item: address },
+    ] },
+  ],
+}
+
+const script = buildSync({
+  entryPoints: [join(here, 'page/app.mjs')], bundle: true, minify: true, write: false, format: 'iife', target: 'es2022', charset: 'utf8',
+  define: { PAGE_DATA: JSON.stringify(data) }, banner: { js: '// Made by build-page.mjs from page/app.mjs, page/render.mjs and results.json. Do not edit.' },
+}).outputFiles[0].text
+write('page/app.js', script)
+
+const start = startBody()
+const answers = resultsBody(data, { isStatic: true })
+write('index.html', read('page/template.html')
+  .replace('__TITLE__', () => title)
+  .replaceAll('__DESCRIPTION__', () => description)
+  .replace('__STRUCTURED_DATA__', () => JSON.stringify(structured).replaceAll('<', '\\u003c'))
+  .replace('__START__', () => start)
+  .replace('__RESULTS__', () => answers)
+  .replace('__UPDATED__', () => updated.iso)
+  .replace('__UPDATED_TEXT__', () => updated.text)
+  .replace('__APP_HASH__', () => createHash('sha256').update(script).digest('hex').slice(0, 10)))
+
+const links = `By [Vladyslav Prytula](${site}), product engineer in Bratislava. Updated on ${updated.text}. The page with the ten cases to answer yourself: <${address}>`
+write('index.md', `${toMarkdown(start.replace(/<(p|div) class="[^"]*needs-script">.*?<\/\1>/gs, '') + answers)}\n\n${links}\n`)

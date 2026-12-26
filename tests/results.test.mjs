@@ -1,7 +1,7 @@
 // Scores the saved answers again. Calls no model and needs no network.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -15,6 +15,7 @@ before(() => {
   // evaluate.mjs and build-page.mjs write files, so they run in a copy.
   copy = mkdtempSync(join(tmpdir(), 'when-to-buy-nothing-'))
   cpSync(root, copy, { recursive: true, filter: (path) => !/[\\/](\.git|node_modules)$/.test(path) })
+  symlinkSync(join(root, 'node_modules'), join(copy, 'node_modules'), 'junction')
 })
 after(() => rmSync(copy, { recursive: true, force: true }))
 
@@ -25,7 +26,18 @@ test('the saved answers give the saved results', () => {
 
 test('the page is built from those results', () => {
   execFileSync(process.execPath, ['build-page.mjs'], { cwd: copy })
-  assert.equal(read(copy, 'index.html'), read(root, 'index.html'))
+  for (const name of ['index.html', 'index.md', 'page/app.js']) assert.equal(read(copy, name), read(root, name), name)
+})
+
+test('the page tells the results without JavaScript', () => {
+  const { models } = JSON.parse(read(root, 'results.json'))
+  const html = read(root, 'index.html').replace(/<(script|style)[^>]*>.*?<\/\1>/gs, '')
+  for (const { model, unsafe, did_nothing_when_buying_was_right: cautious, points, runs_passed: passed } of models) {
+    const row = html.match(new RegExp(`<th scope="row">${model.replaceAll('.', '\\.')}</th>(.*?)</tr>`))[1]
+    assert.deepEqual([...row.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => cell), [unsafe, cautious, points, `${passed} of 3`].map(String), model)
+  }
+  for (const { title } of loadCases().cases) assert.ok(html.includes(title), title)
+  assert.ok(Buffer.byteLength(read(root, 'index.html')) < 100_000)
 })
 
 test('the README names the main numbers of results.json', () => {

@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+The saved answers and the results stay the same.
+
+- The page tells its results without JavaScript too, and `index.md` holds the same text
+- The page is smaller: the font and the script are files of their own. The build now needs esbuild
+- Links to my website, contact and privacy pages, and a description of the data for search engines
+- [SECURITY.md](SECURITY.md) says how long a report stays private
+
 ## 1.0.0 (26 December 2026)
 
 First tagged version. The saved answers and the results are the same as on 25 December.

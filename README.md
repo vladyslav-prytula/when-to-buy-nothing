@@ -91,9 +91,10 @@ claude-haiku-5-5 expired-quote run 1: 0, burn, expected abstain
 The other commands:
 
 ```sh
-node build-page.mjs      # build index.html again; stops if its text and the numbers disagree
 node run.mjs --dry-run   # show the plan, call nothing
-npm ci && npm test       # run the tests; this installs one package, fast-check
+npm ci                   # install two packages for the next two commands: esbuild and fast-check
+node build-page.mjs      # build the page again; stops if its text and the numbers disagree
+npm test                 # run the tests
 ```
 
 [docs/method.md](docs/method.md) follows one answer from the question to the table. [examples/](examples/README.md) shows one question with a wrong and a right answer.
@@ -102,13 +103,13 @@ npm ci && npm test       # run the tests; this installs one package, fast-check
 
 | File | What it is |
 | --- | --- |
-| `index.html` | The page. One file, works offline |
+| `index.html`, `index.md` | The page, and the same text as Markdown. The results are readable without JavaScript |
 | `results.json` | Totals, every answer with its score, settings and times |
 | `raw/`, `raw-follow-up/` | One file per call: command, prompt hash, version, time and full output. The home folder path is replaced by `~`, and session ids by `removed` |
 | `config.mjs`, `run.mjs` | Models, settings and the runner |
 | `evaluate.mjs`, `parse-answer.mjs`, `build-page.mjs` | Scoring and the page. None of them calls a model |
 | `tests/` | Checks that the saved answers give the saved results |
-| `page/` | Page template, the picture above and the Albert Sans font (SIL Open Font License) |
+| `page/` | The template, texts and script of the page, the picture above and the Albert Sans font (SIL Open Font License). `app.js` is made by the build |
 
 To run your own round, empty `raw/` and `raw-follow-up/` first, because the runner skips calls that are already saved.
 
