@@ -1,5 +1,5 @@
 // The quiz. build-page.mjs joins this file, render.mjs and the data into page/app.js.
-import { BUYING, choicesOf, esc, factsOf, isRight, resultsBody, startBody } from './render.mjs'
+import { BUYING, choicesOf, esc, factsOf, isRight, resultsBelow, resultsBody, startBody } from './render.mjs'
 
 /* global PAGE_DATA */
 const data = PAGE_DATA
@@ -16,12 +16,10 @@ function show(html) {
 }
 const on = (id, action) => document.getElementById(id)?.addEventListener('click', action)
 
-/** index.html already holds the first screen, so the first call only makes its buttons work. */
+/** index.html already holds the first screen and the results below it, so the first call only makes its buttons work. */
 function showStart(isFirst) {
-  if (isFirst) document.getElementById('results').remove()
-  else show(startBody())
+  if (!isFirst) show(startBody() + resultsBelow(data))
   on('start', () => showCase(0))
-  on('skip', showResults)
 }
 
 function showCase(index) {

@@ -8,7 +8,8 @@ const inline = (html) => html
 const table = (html) => {
   const rows = [...html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(([, row]) => [...row.matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/gs)].map(([, cell]) => inline(cell)))
   const line = (cells) => `| ${cells.join(' | ')} |`
-  return [line(rows[0]), line(rows[0].map(() => '---')), ...rows.slice(1).map(line)].join('\n')
+  const caption = html.match(/<caption>(.*?)<\/caption>/s)?.[1]
+  return [...(caption ? [`${inline(caption)}:`, ''] : []), line(rows[0]), line(rows[0].map(() => '---')), ...rows.slice(1).map(line)].join('\n')
 }
 
 export function toMarkdown(html) {

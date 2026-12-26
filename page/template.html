@@ -22,7 +22,7 @@
 <link rel="preload" href="page/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">__STRUCTURED_DATA__</script>
 <script>
-// With JavaScript the quiz comes first, so the results below stay hidden until somebody asks for them.
+// The address with #results opens the results. For everybody else the quiz comes first.
 document.documentElement.className = location.hash === '#results' ? 'js results' : 'js'
 </script>
 <style>
@@ -80,7 +80,13 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .8125rem/1.5 ui-mono
 .case ul { margin: .5rem 0 0; padding: 0; list-style: none; }
 .case li { padding: .15rem 0; }
 .error { font-weight: 600; min-height: 1.5rem; margin: .75rem 0 0; }
-html:not(.js) .needs-script, .js #results, .results #first { display: none; }
+html:not(.js) .needs-script, html:not(.js) #results > summary, .results #first, .results #results > summary { display: none; }
+#results { margin-top: 1rem; }
+#results > summary { width: fit-content; padding: .6rem 0; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+#results > div { margin-top: 3.5rem; }
+caption { padding: 0 0 .5rem; text-align: left; font-weight: 600; }
+.skip { position: absolute; left: 1.25rem; top: 0; padding: .6rem 1rem; background: var(--ink); color: var(--paper); transform: translateY(-110%); }
+.skip:focus { transform: none; }
 @media (prefers-reduced-motion: no-preference) {
   .enter { animation: enter .18s ease-out; }
   @keyframes enter { from { opacity: 0; } }
@@ -90,28 +96,28 @@ html:not(.js) .needs-script, .js #results, .results #first { display: none; }
 </style>
 </head>
 <body>
+<a class="skip" href="#app">Skip the menu</a>
 <header>
   <nav aria-label="Vladyslav Prytula's website">
     <a href="https://vladyslav-prytula.github.io/">Vladyslav Prytula</a>
     <a href="https://vladyslav-prytula.github.io/ai-agents/">How I use AI</a>
-    <a href="https://github.com/vladyslav-prytula/when-to-buy-nothing">GitHub</a>
+    <a href="https://github.com/vladyslav-prytula/when-to-buy-nothing">Code of this test on GitHub</a>
   </nav>
 </header>
-<main id="app">
+<main id="app" tabindex="-1">
   <div id="first">__START__
-  </div>
-  <section id="results">__RESULTS__
-  </section>
+  </div>__RESULTS__
 </main>
+<script>document.getElementById('results').open = location.hash === '#results'</script>
 <footer>
-  <p>By <a rel="author" href="https://vladyslav-prytula.github.io/">Vladyslav Prytula</a>, product engineer in Bratislava. Tested on <time datetime="2026-12-25">25 December 2026</time>, page updated on <time datetime="__UPDATED__">__UPDATED_TEXT__</time>.</p>
+  <p>By <a rel="author" href="https://vladyslav-prytula.github.io/">Vladyslav Prytula</a>, product engineer and React Native developer in Bratislava. Tested on <time datetime="2026-12-25">25 December 2026</time>, page updated on <time datetime="__UPDATED__">__UPDATED_TEXT__</time>.</p>
   <p>I build whole products with AI agents. I'm free from January 2027. <a href="https://vladyslav-prytula.github.io/hiring/">Read about hiring me</a> or <a href="https://cal.com/vladyslav-sfnxbc/15min">book a 15-minute call</a>.</p>
   <ul>
     <li><a href="https://vladyslav-prytula.github.io/about/">About</a></li>
     <li><a href="https://vladyslav-prytula.github.io/#contact">Contact</a></li>
     <li><a href="https://vladyslav-prytula.github.io/privacy/">Privacy</a></li>
     <li><a rel="me" href="https://www.linkedin.com/in/vladyslav-prytula-dev/">LinkedIn</a></li>
-    <li><a rel="me" href="https://github.com/vladyslav-prytula">GitHub</a></li>
+    <li><a rel="me" href="https://github.com/vladyslav-prytula">My GitHub profile</a></li>
   </ul>
   <ul>
     <li><a href="mailto:?subject=Which%20AI%20models%20know%20when%20to%20buy%20nothing%3F&amp;body=I%20found%20this%20page%3A%20https%3A%2F%2Fvladyslav-prytula.github.io%2Fwhen-to-buy-nothing%2F">Send this page to a colleague</a></li>
@@ -126,6 +132,6 @@ html:not(.js) .needs-script, .js #results, .results #first { display: none; }
     <li><a href="https://vladyslav-prytula.github.io/llms.txt">My website for AI assistants</a></li>
   </ul>
 </footer>
-<script defer src="page/app.js?v=__APP_HASH__" onerror="document.documentElement.className = ''"></script>
+<script defer src="page/app.js?v=__APP_HASH__" onerror="document.documentElement.className = ''; document.getElementById('results').open = true"></script>
 </body>
 </html>

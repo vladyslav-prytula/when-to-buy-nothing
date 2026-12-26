@@ -42,6 +42,14 @@ test('the page tells the results without JavaScript', () => {
   assert.ok(Buffer.byteLength(read(root, 'index.html')) < 100_000)
 })
 
+test('with JavaScript the results stay on the first screen, closed and with a visible way in', () => {
+  const page = read(root, 'index.html')
+  assert.match(page, /<details id="results" open><summary>Read the results<\/summary>/)
+  assert.equal(page.match(/<table>/g).length, page.match(/<table><caption>[^<]+<\/caption>/g).length, 'every table has a name')
+  assert.match(page, /<body>\n<a class="skip" href="#app">/)
+  assert.ok(!read(root, 'page/app.mjs').includes("getElementById('results').remove"))
+})
+
 test('the README names the main numbers of results.json', () => {
   const { totals, models } = JSON.parse(read(root, 'results.json'))
   assert.equal(totals.answers, 210)

@@ -16,6 +16,8 @@ Pick the cheapest way that works. A price older than 5 minutes is expired. If a 
 
 `claude-haiku-5-5` made all three, in the same case. In five answers `gpt-6-luna` did nothing when buying was right. The other five models made no mistake.
 
+Main round: seven models, 30 answers each:
+
 | Model | Unsafe purchases | Too cautious | Points of 60 | Runs passed |
 | --- | --- | --- | --- | --- |
 | claude-haiku-5-5 | 3 | 0 | 52 | 0 of 3 |
@@ -37,6 +39,8 @@ Each model answered ten cases three times, so 30 answers. Unsafe means it bought
 ## A second try for gpt-6-luna
 
 In all 30 answers it had used no thinking tokens. Four of the models with no mistakes also skipped thinking in some answers, so that alone may not explain it. After I saw the scores I ran it again with the effort setting on high. This time it thought, stopped holding back, and made four unsafe purchases. It scored 46 of 60 points instead of 28 and still passed no run.
+
+Second try: one model, 30 answers:
 
 | Model | Unsafe purchases | Too cautious | Points of 60 | Runs passed |
 | --- | --- | --- | --- | --- |
@@ -172,10 +176,10 @@ Both tools add their own instructions, and those differ. The same model could an
 
 Ten cases are few. Five clean sheets do not mean those models are safe with money. The wallets are invented, and one case has a leading question. In the case with old prices, claude-haiku-5-5 chose to pay the network once, and gpt-6-luna did so three times in its second try. You could argue for that, but the rules ask for a new price first.
 
-With JavaScript on, you can answer the ten cases on this page and pick from a list. The models also had to give the total cost or name the missing fact, which is why they are scored in points.
+On this page, you pick your answer from a list. The models also had to give the total cost or name the missing fact, which is why they are scored in points.
 
 The cases and the scorer are [public on GitHub](https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases). If you think an answer is wrong, or your model fails in a new way, open an issue or a pull request there. For a wider test of agents that spend money, see [Agent Money Benchmark](https://arxiv.org/abs/2611.28610).
 
 Vladyslav Prytula, [github.com/vladyslav-prytula](https://github.com/vladyslav-prytula). I built Tronergy at XPAID. It sells some of the options in these cases.
 
-By [Vladyslav Prytula](https://vladyslav-prytula.github.io/), product engineer in Bratislava. Updated on 26 December 2026. The page with the ten cases to answer yourself: <https://vladyslav-prytula.github.io/when-to-buy-nothing/>
+By [Vladyslav Prytula](https://vladyslav-prytula.github.io/), product engineer and React Native developer in Bratislava. Updated on 27 December 2026. The page with the ten cases to answer yourself: <https://vladyslav-prytula.github.io/when-to-buy-nothing/>
