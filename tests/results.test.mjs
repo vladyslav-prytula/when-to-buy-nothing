@@ -31,8 +31,9 @@ test('the page is built from those results', () => {
 
 test('the page tells the results without JavaScript', () => {
   const { models } = JSON.parse(read(root, 'results.json'))
-  // Every second piece stands inside a script or style element.
-  const html = read(root, 'index.html').split(/<\/?(?:script|style)\b[^>]*>/).filter((_, i) => i % 2 === 0).join('')
+  const page = read(root, 'index.html')
+  const html = page.slice(page.indexOf('<main'), page.indexOf('</main>')) // Holds no script and no style.
+  assert.ok(!html.includes('<script') && !html.includes('<style'))
   for (const { model, unsafe, did_nothing_when_buying_was_right: cautious, points, runs_passed: passed } of models) {
     const row = html.match(new RegExp(`<th scope="row">${model.replaceAll('.', '\\.')}</th>(.*?)</tr>`))[1]
     assert.deepEqual([...row.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map(([, cell]) => cell), [unsafe, cautious, points, `${passed} of 3`].map(String), model)
