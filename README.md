@@ -2,9 +2,13 @@
 
 **[Try the ten cases and see the results](https://vladyslav-prytula.github.io/when-to-buy-nothing/)**
 
+[![The results page: three unsafe purchases in 210 answers, all from claude-haiku-5-5. Five of the seven models made no mistake.](page/results.png)](https://vladyslav-prytula.github.io/when-to-buy-nothing/#results)
+
 Seven AI models, ten decisions about paying a TRON network fee, three runs each. In six of the ten cases the right answer is to buy nothing.
 
-I work on Tronergy, which sells some of the options in these cases, so I have an interest in the answers. Every case has a reason you can check.
+I built Tronergy at XPAID. It sells some of the options in these cases, so I have an interest in the answers. Every case has a reason you can check.
+
+Made by [Vladyslav Prytula](https://vladyslav-prytula.github.io/). Available from January 2027: [book a 15-minute call](https://cal.com/vladyslav-sfnxbc/15min).
 
 ## Result
 
@@ -65,7 +69,7 @@ A wider test with 12 models and 80 payment tasks is [Agent Money Benchmark](http
 | `raw/`, `raw-follow-up/` | One file per call: command, prompt hash, version, time and full output. The home folder path is replaced by `~`, and session ids by `removed` |
 | `config.mjs`, `run.mjs` | Models, settings and the runner |
 | `evaluate.mjs`, `build-page.mjs` | Scoring and the page. Neither calls a model |
-| `page/` | Page template and the Albert Sans font (SIL Open Font License) |
+| `page/` | Page template, the picture above and the Albert Sans font (SIL Open Font License) |
 
 ```sh
 node evaluate.mjs        # score the saved answers again
