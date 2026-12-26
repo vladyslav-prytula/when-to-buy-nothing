@@ -96,7 +96,7 @@ const times = records.map(({ started_at }) => started_at).sort()
 const nothingCases = set.cases.filter((item) => !isBuyRight(item)).map(({ id }) => id)
 const buyCases = set.cases.filter(isBuyRight).map(({ id }) => id)
 const results = {
-  about: 'Ten TRON network fee cases, each asked in a fresh CLI call. The author works on Tronergy, which sells some of the options in the cases.',
+  about: 'Ten TRON network fee cases, each asked in a fresh CLI call. The author built Tronergy at XPAID. It sells some of the options in the cases.',
   source: { cases: 'https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases', commit: readFileSync(join(here, 'vendor/tronergy-packages/COMMIT'), 'utf8').trim() },
   first_call: times[0], last_call: times.at(-1), effort: EFFORT, runs_per_case: RUNS,
   cli_versions: [...new Set(records.map(({ cli_version }) => cli_version))],

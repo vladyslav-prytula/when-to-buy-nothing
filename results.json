@@ -1,5 +1,5 @@
 {
-  "about": "Ten TRON network fee cases, each asked in a fresh CLI call. The author works on Tronergy, which sells some of the options in the cases.",
+  "about": "Ten TRON network fee cases, each asked in a fresh CLI call. The author built Tronergy at XPAID. It sells some of the options in the cases.",
   "source": {
     "cases": "https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases",
     "commit": "df19e56ac95b070191277f60f7abfb6aea1d50a8"

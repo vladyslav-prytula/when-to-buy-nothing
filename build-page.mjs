@@ -41,7 +41,7 @@ assert.equal(results.failures.length + results.follow_up.failures.length, 0)
 assert.ok(results.first_call.startsWith('2026-12-25') && results.last_call.startsWith('2026-12-25'))
 
 const data = { date: '25 December 2026', models, followUp, cases: set.cases.map((item) => ({ ...item, prompt: promptFor(set, item.id) })) }
-const staticText = `<p>Seven models gave 210 answers. Three were unsafe purchases, all from claude-haiku-5-5. In five answers a model did nothing when buying was right, all from gpt-6-luna. The other five models made no mistake.</p><p>The ten cases need JavaScript. You can also <a href="https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases">read them on GitHub</a>. I work on Tronergy, which sells some of the options in them.</p>`
+const staticText = `<p>The model with the three unsafe purchases was claude-haiku-5-5. In five answers gpt-6-luna did nothing when buying was right. The other five models made no mistake.</p><p>The ten cases need JavaScript. You can also <a href="https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases">read them on GitHub</a>. I built Tronergy at XPAID. It sells some of the options in them, so I have an interest in the answers.</p>`
 const page = read('page/template.html')
   .replace('__FONT__', () => read('page/albert-sans-latin.woff2', 'base64'))
   .replace('__STATIC__', () => staticText)

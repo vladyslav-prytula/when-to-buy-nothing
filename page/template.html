@@ -23,7 +23,9 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.5 "Albert Sans", system-ui, sans-serif; }
-main { max-width: 41rem; margin: 0 auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem 5rem; }
+main { max-width: 41rem; margin: 0 auto; padding: clamp(2rem, 8vw, 5rem) 1.25rem 3.5rem; }
+footer { max-width: 41rem; margin: 0 auto; padding: 0 1.25rem 5rem; }
+footer p:first-child { border-top: 1px solid var(--line); padding-top: 1.5rem; max-width: none; }
 h1, h2, h3 { font-weight: 500; line-height: 1.15; letter-spacing: -.015em; text-wrap: balance; margin: 0; }
 h1 { font-size: clamp(2rem, 7.5vw, 3.25rem); }
 h2 { font-size: clamp(1.5rem, 5vw, 2rem); }
@@ -77,13 +79,19 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font: .8125rem/1.5 ui-mono
 <body>
 <main id="app">
   <h1>Which AI models know when to buy nothing?</h1>
+  <p id="intro">I gave seven AI models ten small decisions about a payment fee. Each model answered three times, so there are 210 answers. Three answers were unsafe purchases. All three came from one model.</p>
   <noscript>__STATIC__</noscript>
 </main>
+<footer>
+  <p>I'm Vladyslav Prytula. I build whole products with AI agents in Bratislava. I'm free from January 2027.</p>
+  <p><a href="https://vladyslav-prytula.github.io/hiring/">Read about hiring me</a> or <a href="https://cal.com/vladyslav-sfnxbc/15min">book a 15-minute call</a>.</p>
+</footer>
 <script type="application/json" id="data">__DATA__</script>
 <script>
 'use strict'
 const { cases, models, followUp, date } = JSON.parse(document.getElementById('data').textContent)
 const app = document.getElementById('app')
+const intro = document.getElementById('intro').outerHTML
 const picks = cases.map(() => null)
 const BUYING = ['rent', 'relay']
 
@@ -145,8 +153,9 @@ const on = (id, action) => document.getElementById(id)?.addEventListener('click'
 function showStart(isFirst) {
   const html = `
     <h1>Which AI models know when to buy nothing?</h1>
-    <p>I gave seven AI models ten small decisions about paying a network fee. Try the ten first, then see what they did.</p>
-    <p>I work on Tronergy, which sells some of the options here, so I have an interest in the answers. Each answer comes with a reason you can check.</p>
+    ${intro}
+    <p>Try the ten first, then see what they did.</p>
+    <p>I built Tronergy at XPAID. It sells some of the options here, so I have an interest in the answers. Each answer comes with a reason you can check.</p>
     <section>
       <h2>What you need to know</h2>
       <p>Someone sends digital dollars (USDT) on the TRON network. The transfer uses two things, energy and bandwidth. A wallet may already have some of each.</p>
@@ -253,7 +262,7 @@ function showResults() {
       <p>Ten cases are few. Five clean sheets do not mean those models are safe with money. The wallets are invented, and one case has a leading question. In the case with old prices, claude-haiku-5-5 chose to pay the network once, and gpt-6-luna did so three times in its second try. You could argue for that, but the rules ask for a new price first.</p>
       <p>You picked from a list. The models also had to give the total cost or name the missing fact, which is why they are scored in points.</p>
       <p>The cases and the scorer are <a href="https://github.com/Tronergy/tronergy-packages/tree/main/examples/agent-fee-cases">public on GitHub</a>. If you think an answer is wrong, or your model fails in a new way, open an issue or a pull request there. For a wider test of agents that spend money, see <a href="https://arxiv.org/abs/2611.28610">Agent Money Benchmark</a>.</p>
-      <p>Vladyslav Prytula, <a href="https://github.com/vladyslav-prytula">github.com/vladyslav-prytula</a>. I work on Tronergy, which sells some of the options in these cases.</p>
+      <p>Vladyslav Prytula, <a href="https://github.com/vladyslav-prytula">github.com/vladyslav-prytula</a>. I built Tronergy at XPAID. It sells some of the options in these cases.</p>
       <div class="actions"><button id="again" class="plain">${picks.some(Boolean) ? 'Start again' : 'Answer the ten cases yourself'}</button></div>
     </section>`)
   on('again', () => { picks.fill(null); showStart() })
