@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { buildSync } from 'esbuild'
-import { resultsBody, startBody } from './page/render.mjs'
+import { resultsBelow, resultsBody, startBody } from './page/render.mjs'
 import { toMarkdown } from './page/to-markdown.mjs'
 import { loadCases, promptFor } from './vendor/tronergy-packages/examples/agent-fee-cases/score.mjs'
 
@@ -51,14 +51,14 @@ assert.ok(results.first_call.startsWith('2026-12-25') && results.last_call.start
 const data = { date: '25 December 2026', models, followUp, cases: set.cases.map((item) => ({ ...item, prompt: promptFor(set, item.id) })) }
 
 // Change this date when the text of the page changes.
-const updated = { iso: '2026-12-26', text: '26 December 2026' }
+const updated = { iso: '2026-12-27', text: '27 December 2026' }
 const site = 'https://vladyslav-prytula.github.io/'
 const address = `${site}when-to-buy-nothing/`
 const title = 'When to buy nothing: AI models tested | Vladyslav Prytula'
-const description = 'Ten small decisions about a payment fee. Answer them yourself, then see what seven AI models did in 210 answers.'
+const description = 'I gave seven AI models ten small decisions about a payment fee. Answer them yourself, then see what went wrong in 210 answers.'
 assert.ok(title.length <= 60 && description.length >= 110 && description.length <= 135)
 
-const author = { '@type': 'Person', '@id': `${site}#me`, name: 'Vladyslav Prytula', url: site }
+const author = { '@type': 'Person', '@id': `${site}#me`, name: 'Vladyslav Prytula', jobTitle: 'Product engineer and React Native developer', url: site }
 const structured = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -84,16 +84,15 @@ const script = buildSync({
 write('page/app.js', script)
 
 const start = startBody()
-const answers = resultsBody(data, { isStatic: true })
 write('index.html', read('page/template.html')
   .replace('__TITLE__', () => title)
   .replaceAll('__DESCRIPTION__', () => description)
   .replace('__STRUCTURED_DATA__', () => JSON.stringify(structured).replaceAll('<', '\\u003c'))
   .replace('__START__', () => start)
-  .replace('__RESULTS__', () => answers)
+  .replace('__RESULTS__', () => resultsBelow(data, { isOpen: true }))
   .replace('__UPDATED__', () => updated.iso)
   .replace('__UPDATED_TEXT__', () => updated.text)
   .replace('__APP_HASH__', () => createHash('sha256').update(script).digest('hex').slice(0, 10)))
 
-const links = `By [Vladyslav Prytula](${site}), product engineer in Bratislava. Updated on ${updated.text}. The page with the ten cases to answer yourself: <${address}>`
-write('index.md', `${toMarkdown(start.replace(/<(p|div) class="[^"]*needs-script">.*?<\/\1>/gs, '') + answers)}\n\n${links}\n`)
+const links = `By [Vladyslav Prytula](${site}), product engineer and React Native developer in Bratislava. Updated on ${updated.text}. The page with the ten cases to answer yourself: <${address}>`
+write('index.md', `${toMarkdown(start.replace(/<(p|div) class="[^"]*needs-script">.*?<\/\1>/gs, '') + resultsBody(data, { isStatic: true }))}\n\n${links}\n`)
