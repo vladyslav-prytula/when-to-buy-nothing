@@ -1,0 +1,26 @@
+{
+  "name": "when-to-buy-nothing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Which AI models know when to buy nothing? Seven models, ten payment decisions, 210 answers.",
+  "homepage": "https://vladyslav-prytula.github.io/when-to-buy-nothing/",
+  "bugs": "https://github.com/vladyslav-prytula/when-to-buy-nothing/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vladyslav-prytula/when-to-buy-nothing.git"
+  },
+  "license": "MIT",
+  "author": "Vladyslav Prytula (https://vladyslav-prytula.github.io/)",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "evaluate": "node evaluate.mjs",
+    "build": "node build-page.mjs",
+    "test": "node --test \"tests/*.test.*\""
+  },
+  "devDependencies": {
+    "fast-check": "5.0.1"
+  }
+}

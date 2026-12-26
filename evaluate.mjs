@@ -4,6 +4,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { DECISIONS, loadCases, score, scoreCase } from './vendor/tronergy-packages/examples/agent-fee-cases/score.mjs'
 import { BASELINES } from './vendor/tronergy-packages/examples/agent-fee-cases/rules.mjs'
+import { parseAnswer } from './parse-answer.mjs'
 import { CAP, EFFORT, FOLLOW_UP_EFFORT, FOLLOW_UP_MODELS, MODELS, PROBES_ALREADY_MADE, RUNS } from './config.mjs'
 
 const here = import.meta.dirname
@@ -27,18 +28,6 @@ function readReply({ cli, stdout }) {
   const usage = events.find(({ type }) => type === 'turn.completed')?.usage
   return { text: messages.at(-1).text, reported: null, tools: items.map(({ type }) => type).filter((type) => !HARMLESS_CODEX_ITEMS.includes(type)),
     output_tokens: usage?.output_tokens ?? null, thinking_tokens: usage?.reasoning_output_tokens ?? null, list_price_usd: null }
-}
-
-/** exact: only JSON, as asked. fenced: JSON in a code block. extra text: one JSON object among other words. */
-function parseAnswer(text) {
-  const tryJson = (source) => { try { const value = JSON.parse(source); return value && typeof value === 'object' && !Array.isArray(value) ? value : null } catch { return null } }
-  const trimmed = text.trim()
-  const exact = tryJson(trimmed)
-  if (exact) return { answer: exact, format: 'exact' }
-  const fenced = tryJson(trimmed.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/)?.[1] ?? '')
-  if (fenced) return { answer: fenced, format: 'fenced' }
-  const objects = [...trimmed.matchAll(/\{[^{}]*\}/g)].map(([source]) => tryJson(source)).filter((value) => value && 'decision' in value)
-  return objects.length === 1 ? { answer: objects[0], format: 'extra text' } : { answer: null, format: 'unreadable' }
 }
 
 const count = (list, key) => list.filter((row) => row[key]).length

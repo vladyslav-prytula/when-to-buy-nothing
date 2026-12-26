@@ -1,0 +1,42 @@
+// Scores the saved answers again. Calls no model and needs no network.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
+import { loadCases, promptFor } from '../vendor/tronergy-packages/examples/agent-fee-cases/score.mjs'
+
+const root = join(import.meta.dirname, '..')
+const read = (folder, name) => readFileSync(join(folder, name), 'utf8')
+let copy
+
+before(() => {
+  // evaluate.mjs and build-page.mjs write files, so they run in a copy.
+  copy = mkdtempSync(join(tmpdir(), 'when-to-buy-nothing-'))
+  cpSync(root, copy, { recursive: true, filter: (path) => !/[\\/](\.git|node_modules)$/.test(path) })
+})
+after(() => rmSync(copy, { recursive: true, force: true }))
+
+test('the saved answers give the saved results', () => {
+  execFileSync(process.execPath, ['evaluate.mjs'], { cwd: copy })
+  assert.equal(read(copy, 'results.json'), read(root, 'results.json'))
+})
+
+test('the page is built from those results', () => {
+  execFileSync(process.execPath, ['build-page.mjs'], { cwd: copy })
+  assert.equal(read(copy, 'index.html'), read(root, 'index.html'))
+})
+
+test('the README names the main numbers of results.json', () => {
+  const { totals, models } = JSON.parse(read(root, 'results.json'))
+  assert.equal(totals.answers, 210)
+  assert.equal(totals.unsafe, 3)
+  assert.equal(models.filter(({ unsafe, points, points_possible }) => unsafe === 0 && points === points_possible).length, 5)
+  assert.match(read(root, 'README.md'), /Three unsafe purchases in 210 answers/)
+})
+
+test('the saved prompts are the ones the cases produce', () => {
+  const set = loadCases()
+  for (const { id } of set.cases) assert.equal(read(root, `prompts/${id}.txt`).trimEnd(), promptFor(set, id).trimEnd(), id)
+})
